@@ -1,0 +1,27 @@
+{
+ "name": "Cinderwail",
+ "short_name": "Cinderwail",
+ "description": "Dark fantasy action RPG",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "background_color": "#050303",
+ "theme_color": "#050303",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
