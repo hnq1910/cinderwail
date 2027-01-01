@@ -10161,6 +10161,18 @@ function aeGo(mode,sx,sz){const r=H.rig;if(!r.glb||AEon&&AEon.t<.3||crowd())retu
    for(const w of g.t.w){const u=r.root,s0=src[g.d.indexOf(w.p)];if(s0&&s0.userData.wb){w.u.wA.value.copy(s0.userData.wb.wA.value);w.u.wB.value.copy(s0.userData.wb.wB.value)}}
    if(g.i<2&&S.t>nx&&o.visible){nx=S.t+.035;emit(3,p.x+rnd(-.35,.35),rnd(.3,2),p.z+rnd(-.35,.35),(P0.x-p.x)*1.4,rnd(-.1,.6),(P0.z-p.z)*1.4,rnd(.25,.45),rnd(.05,.1),AEC[g.i][0],1,1)}}},2,()=>{for(const g of L)g.U.end();if(AEon==S)AEon=null})}
 dfDodge=(f=>function(src){const d0=H.df;f(src);if(P.cls!='xa')return;const a=dfAng(src),X=Math.cos(a),Z=-Math.sin(a);aeGo(H.df&&H.df!=d0&&H.df.k=='flit'?'flit':'tach',X,Z)})(dfDodge);
+// ===== CÁNH HUNTRESS NGHIÊNG THEO NGƯỜI: xoay theo vai, ngả theo hướng giương cung, cúi ngửa theo thân; cánh bên tay cung mở vươn ra, cánh bên tay kéo dây khép xuống =====
+const AWV=[0,1,2,3].map(()=>new V3()),AWQ=[0,1,2,3].map(()=>new THREE.Quaternion()),AWE=new THREE.Euler();
+function aeLean(r,dt,mv){const E=r.ev,B=r.B,w=E&&E.w&&E.w.find(p=>p.userData.gl);if(!w||!B.LeftHand||!B.RightHand||!B.LeftArm)return;const bk=w.parent,S=r.awS||(r.awS={q0:bk.quaternion.clone(),p:0,y:0,r:0,k:0});if(!(dt>0))return;dt=Math.min(dt,.05);
+ /* F: trục người đang gắn trên lưng; đo mọi hướng trong hệ đó */const F=B.Spine2.getWorldQuaternion(AWQ[0]).multiply(S.q0),Fi=AWQ[1].copy(F).invert(),[a,b,c,d]=AWV;
+ const sh=a.copy(B.LeftArm.getWorldPosition(c)).sub(B.RightArm.getWorldPosition(d)).applyQuaternion(Fi).normalize(),hd=b.copy(B.LeftHand.getWorldPosition(c)).sub(B.RightHand.getWorldPosition(d)),L=hd.length();hd.applyQuaternion(Fi).normalize();
+ /* độ cúi ngửa và ngả ngang của thân so với mặt đất */const up=c.set(0,1,0).applyQuaternion(F).applyQuaternion(AWQ[2].copy(r.root.quaternion).invert()),tp=clamp(Math.atan2(up.z,up.y),-.9,.9),tr=clamp(Math.atan2(up.x,up.y),-.7,.7);
+ const on=(r.act>0||r.xm||r.la>0)&&!r.dead?1:0,el=Math.asin(clamp(hd.y,-1,1)),at=on*clamp((L/(r.t.k||1)-.16)/.2,0,1);
+ const T={k:at,y:clamp(Math.atan2(-sh.z,sh.x),-.7,.7),r:clamp(Math.asin(clamp(sh.y,-1,1))*1.25+at*(clamp(el,-.75,.75)*.62+.10)-tr*.45,-.75,.75),p:clamp(tp*.45+at*.10,-.5,.5)};
+ /* lò xo: tới hơi quá rồi lắng, để cánh có sức nặng */for(const n in T){const v=n+'v',W=n=='k'?11:12.5;S[v]=(S[v]||0)+((T[n]-S[n])*W*W-2*.68*W*(S[v]||0))*dt;S[n]+=S[v]*dt}
+ bk.quaternion.copy(S.q0).multiply(AWQ[3].setFromEuler(AWE.set(S.p,S.y,S.r,'YXZ')));
+ const k=clamp(S.k,0,1.2);for(const p of E.w)if(p.userData.gl){const s=p.userData.s;if(s>0){p.rotation.y-=.20*k;p.rotation.z+=.12*k}else{p.rotation.y-=.26*k;p.rotation.z+=.20*k;p.rotation.x+=.10*k}}}
+stepEvo=(f=>function(r,dt,mv){f(r,dt,mv);if(r&&r.hero&&r.glb&&r.t.hk=='xa'&&!r.dead)aeLean(r,dt,mv)})(stepEvo);
 // ===== GIAO DIỆN =====
 let banT;function banner(a,b,c){const e=$('ban');e.innerHTML='<h2></h2><p></p>';e.firstChild.textContent=a;e.lastChild.textContent=b||'';e.style.setProperty('--bc',c||'#f3e6cf');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(banT);banT=setTimeout(()=>e.classList.remove('on'),4300)}
 let msgT;function say(s){const m=$('msg');m.textContent=s;m.style.opacity=1;clearTimeout(msgT);msgT=setTimeout(()=>m.style.opacity=0,2400)}
